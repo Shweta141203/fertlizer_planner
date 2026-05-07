@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block body %}
+
+<!-- Results hero header -->
+<section class="results-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay hero-overlay--shallow"></div>
+  <div class="hero-glow"></div>
+
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🍅</div>
+      <span>{{ t.app_title }}</span>
+    </div>
+    <div class="lang-pill-group">
+      {% for code, name in lang_options %}
+      <a href="/?lang={{ code }}"
+         class="lang-pill {% if lang == code %}active{% endif %}">{{ name }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <div class="results-hero-content">
+    <p class="results-hero-eyebrow">{{ t.results_subtitle }}</p>
+    <h1 class="results-hero-title">{{ t.results_title }}</h1>
+    <div class="results-meta-chips">
+      <span class="chip chip--green">📐 {{ acres }} {{ t.in_acres }}</span>
+      <span class="chip chip--amber">{{ stage_display }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- Results body -->
+<section class="results-body">
+
+  <!-- ── RECOMMENDATION (MOST PROMINENT) ────────────────── -->
+  <div class="rec-card">
+    <div class="rec-card__label">{{ t.rec_label }}</div>
+    <div class="rec-card__text">{{ recommendation }}</div>
+    <div class="rec-card__glow"></div>
+  </div>
+
+  <!-- ── NPK NUTRIENT BARS ───────────────────────────────── -->
+  <div class="result-card">
+    <h3 class="result-card__title">📊 {{ t.nutrients_title }}</h3>
+
+    <div class="npk-row">
+      <div class="npk-label">
+        <span class="npk-letter npk-n">N</span>
+        <span class="npk-name">{{ t.nitrogen }}</span>
+      </div>
+      <div class="npk-bar-wrap">
+        <div class="npk-bar npk-bar--n" data-width="{{ n_bar }}"></div>
+      </div>
+      <div class="npk-kg">{{ n }} kg</div>
+    </div>
+
+    <div class="npk-row">
+      <div class="npk-label">
+        <span class="npk-letter npk-p">P</span>
+        <span class="npk-name">{{ t.phosphorus }}</span>
+      </div>
+      <div class="npk-bar-wrap">
+        <div class="npk-bar npk-bar--p" data-width="{{ p_bar }}"></div>
+      </div>
+      <div class="npk-kg">{{ p }} kg</div>
+    </div>
+
+    <div class="npk-row">
+      <div class="npk-label">
+        <span class="npk-letter npk-k">K</span>
+        <span class="npk-name">{{ t.potassium }}</span>
+      </div>
+      <div class="npk-bar-wrap">
+        <div class="npk-bar npk-bar--k" data-width="{{ k_bar }}"></div>
+      </div>
+      <div class="npk-kg">{{ k }} kg</div>
+    </div>
+  </div>
+
+  <!-- ── FERTILIZER SUGGESTIONS ─────────────────────────── -->
+  <div class="result-card">
+    <h3 class="result-card__title">{{ t.fertilizer_title }}</h3>
+
+    <div class="fert-grid">
+
+      <div class="fert-card">
+        <div class="fert-card__icon fert-card__icon--n">🧪</div>
+        <div class="fert-card__body">
+          <div class="fert-card__name">{{ t.fert.urea.name }}</div>
+          <div class="fert-card__note">{{ t.fert.urea.note }}</div>
+        </div>
+        <a href="https://www.amazon.in/s?k=urea+fertilizer"
+           target="_blank" rel="noopener" class="fert-btn fert-btn--n">
+          {{ t.view_product }}
+        </a>
+      </div>
+
+      <div class="fert-card">
+        <div class="fert-card__icon fert-card__icon--p">🌿</div>
+        <div class="fert-card__body">
+          <div class="fert-card__name">{{ t.fert.dap.name }}</div>
+          <div class="fert-card__note">{{ t.fert.dap.note }}</div>
+        </div>
+        <a href="https://www.amazon.in/s?k=DAP+fertilizer"
+           target="_blank" rel="noopener" class="fert-btn fert-btn--p">
+          {{ t.view_product }}
+        </a>
+      </div>
+
+      <div class="fert-card">
+        <div class="fert-card__icon fert-card__icon--k">🍅</div>
+        <div class="fert-card__body">
+          <div class="fert-card__name">{{ t.fert.mop.name }}</div>
+          <div class="fert-card__note">{{ t.fert.mop.note }}</div>
+        </div>
+        <a href="https://www.amazon.in/s?k=MOP+potash+fertilizer"
+           target="_blank" rel="noopener" class="fert-btn fert-btn--k">
+          {{ t.view_product }}
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── NAVIGATION BUTTONS ─────────────────────────────── -->
+  <div class="nav-btns">
+    <a href="/?lang={{ lang }}" class="btn-back">{{ t.back_btn }}</a>
+    <a href="https://kisanova.com" target="_blank" rel="noopener" class="btn-kisanova">{{ t.kisanova_btn }}</a>
+  </div>
+
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <p>{{ t.disclaimer }}</p>
+  <p>{{ t.safety_note }}</p>
+</footer>
+
+<script>
+// Animate NPK bars on load
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".npk-bar[data-width]").forEach(function (bar) {
+    const target = bar.getAttribute("data-width") + "%";
+    bar.style.width = "0%";
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        bar.style.width = target;
+      }, 120);
+    });
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block body %}
+
+<!-- ══════════════════════════════════════════════
+     HERO SECTION
+     ══════════════════════════════════════════════ -->
+<section class="hero">
+  <!-- Layered background -->
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow hero-glow--2"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🍅</div>
+      <span>{{ t.app_title }}</span>
+    </div>
+    <!-- Language switcher in navbar -->
+    <div class="lang-pill-group">
+      {% for code, name in lang_options %}
+      <a href="/?lang={{ code }}"
+         class="lang-pill {% if lang == code %}active{% endif %}">{{ name }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <!-- Main hero copy -->
+  <div class="hero-content">
+    <div class="hero-badge">{{ t.hero_badge }}</div>
+    <h1 class="hero-title">
+      {{ t.hero_title_main }}<br>
+      <span class="hero-highlight">{{ t.hero_title_highlight }}</span>
+    </h1>
+    <p class="hero-subtitle">{{ t.hero_subtitle }}</p>
+    <a href="#form-section" class="hero-cta">
+      {{ t.hero_cta }}
+      <span class="hero-cta-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- Stats strip at bottom of hero -->
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-number">3</span>
+      <span class="stat-label">{{ t.stat_stages }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">7</span>
+      <span class="stat-label">{{ t.stat_languages }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">NPK</span>
+      <span class="stat-label">{{ t.stat_crops }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">✓</span>
+      <span class="stat-label">{{ t.stat_free }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     FORM SECTION
+     ══════════════════════════════════════════════ -->
+<section class="form-section" id="form-section">
+
+  <!-- Glass card floats above the green-to-light gradient -->
+  <div class="glass-card" id="mainForm">
+
+    <div class="card-header">
+      <div class="card-icon">🌱</div>
+      <h2 class="card-title">{{ t.form_title }}</h2>
+      <p class="card-subtitle">{{ t.form_subtitle }}</p>
+    </div>
+
+    <!-- Error banner -->
+    {% if error %}
+    <div class="error-banner">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form action="/calculate?lang={{ lang }}" method="POST" id="nutrientForm" novalidate>
+      <input type="hidden" name="lang" value="{{ lang }}">
+
+      <!-- Land size + unit (inline row) -->
+      <div class="field-group">
+        <label class="field-label">🌍 {{ t.land_label }}</label>
+        <div class="land-row">
+          <input
+            type="number"
+            id="land_size"
+            name="land_size"
+            class="big-input {% if error %}input-error{% endif %}"
+            placeholder="{{ t.land_placeholder }}"
+            value="{{ prev_land if prev_land is defined else '' }}"
+            min="0.01" step="0.01"
+            autocomplete="off"
+          />
+          <select id="unit" name="unit" class="big-select">
+            {% for val, label in [('acre', t.units.acre), ('bigha', t.units.bigha), ('hectare', t.units.hectare)] %}
+            <option value="{{ val }}" {% if prev_unit is defined and prev_unit == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <span class="inline-error" id="landError"></span>
+      </div>
+
+      <!-- Growth stage -->
+      <div class="field-group">
+        <label class="field-label" for="stage">🌿 {{ t.stage_label }}</label>
+        <select id="stage" name="stage" class="big-select full-width"
+                onchange="updateStageHint(this.value)">
+          {% for val, label in [('nursery', t.stages.nursery), ('vegetative', t.stages.vegetative), ('flowering', t.stages.flowering), ('fruiting', t.stages.fruiting)] %}
+          <option value="{{ val }}" {% if prev_stage is defined and prev_stage == val %}selected{% elif val == 'vegetative' and prev_stage is not defined %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <!-- Instant stage hint -->
+        <div class="stage-hint" id="stageHint"></div>
+      </div>
+
+      <!-- Language selector (mobile-friendly full dropdown) -->
+      <div class="field-group">
+        <label class="field-label">🌐 {{ t.lang_label }}</label>
+        <select id="langSelect" class="big-select full-width" onchange="switchLanguage(this.value)">
+          {% for code, name in lang_options %}
+          <option value="{{ code }}" {% if lang == code %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="calc-btn" id="calcBtn">
+        {{ t.calculate_btn }}
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <p>{{ t.disclaimer }}</p>
+  <p>{{ t.safety_note }}</p>
+</footer>
+
+<!-- Pass stage hints to JS -->
+<script>
+const STAGE_HINTS = {
+  nursery:    "{{ t.stage_hints.nursery }}",
+  vegetative: "{{ t.stage_hints.vegetative }}",
+  flowering:  "{{ t.stage_hints.flowering }}",
+  fruiting:   "{{ t.stage_hints.fruiting }}"
+};
+const LANG_CODE   = "{{ lang }}";
+const ERROR_MSG   = "{{ t.error_land }}";
+const CALC_LABEL  = "{{ t.calculate_btn }}";
+const CALC_LOADING= "{{ t.calculating }}";
+</script>
+
+{% endblock %}
